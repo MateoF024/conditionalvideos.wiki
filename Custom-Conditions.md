@@ -1,8 +1,8 @@
 # Custom Conditions & Examples
 
-End-to-end recipes for integrating with ConditionalVideos. Read **[Home](Home.md)** for the client/server model and **[API Reference](API-Reference.md)** for the full surface first.
+End-to-end recipes for integrating with ConditionalVideos. Read **[[Home]]** for the client/server model and **[[API Reference]]** for the full surface first.
 
-All snippets assume you have guarded API access behind a "mod present" check (see [Home → Make it optional at runtime](Home.md#make-it-optional-at-runtime)). They are shown unguarded here for clarity.
+All snippets assume you have guarded API access behind a "mod present" check (see [[Home]])
 
 ---
 
