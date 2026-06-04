@@ -156,7 +156,3 @@ ConditionalVideosAPI.togglePauseOnServer(player);
 - **A key must have videos to play.** `triggerOnServer` / `forcePlayOnServer` return `false` if the resolved condition has no videos — a clean way to detect "no cinematic configured".
 - **The queue is respected.** Triggers never cut off a video already on screen; they are postponed and played in order. Use `stopOnServer`/`stopOnClient` if you genuinely need to interrupt (it also clears the queue).
 - **`firstJoin` wins the start.** During world load, `firstJoin` is guaranteed to play before any other condition; anything you trigger early is queued behind it.
-
----
-
-See also: **[Home](Home.md)** · **[API Reference](API-Reference.md)**
