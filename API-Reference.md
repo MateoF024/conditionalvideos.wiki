@@ -7,7 +7,7 @@ Complete reference for the public API in `org.mateof24.conditionalvideos.api`.
 - [`PlaybackListener`](#playbacklistener) — client-side playback callbacks
 - [Condition keys](#condition-keys) — the string format every method uses
 
-All methods are **static**. The class is `final` and cannot be instantiated. See **[Home](Home.md)** for the client-vs-server model that governs which methods to call.
+All methods are **static**. The class is `final` and cannot be instantiated. See **[[Home]]** for the client-vs-server model that governs which methods to call.
 
 ---
 
