@@ -6,9 +6,9 @@ If you are a server owner or pack author looking for configuration docs, see the
 
 ## Pages
 
-- **[Home](Home)** — this page: concepts, where things run, and dependency setup.
-- **[API-Reference](API-Reference)** — every public type and method, parameters, return values, and the full list of condition keys.
-- **[Custom-Conditions & Examples](Custom-Conditions)** — end-to-end recipes for the most common integrations.
+- **[[Home]]** — this page: concepts, where things run, and dependency setup.
+- **[[API-Reference]]** — every public type and method, parameters, return values, and the full list of condition keys.
+- **[[Custom-Conditions & Examples]]** — end-to-end recipes for the most common integrations.
 
 ---
 
