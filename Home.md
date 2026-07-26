@@ -44,7 +44,7 @@ In **singleplayer**, server-side methods work too (there is an integrated server
 
 ## Adding ConditionalVideos as a dependency
 
-ConditionalVideos is built with [Architectury](https://docs.architectury.dev/) (Forge/Fabric on 1.20.1, NeoForge/Fabric on 1.21.1). The API package is plain Java + Minecraft types, so you can compile against it from your `common`/platform source sets.
+ConditionalVideos is built with [Architectury](https://docs.architectury.dev/) (Forge/Fabric on 1.20.1, NeoForge/Fabric on 1.21.1, 1.21.11, 26.1.2 and 26.2). The API package is plain Java + Minecraft types, so you can compile against it from your `common`/platform source sets.
 
 Add the ConditionalVideos jar as a **compile-time** dependency. You only need it at compile time — at runtime users install the mod themselves, and you should treat it as a **soft/optional dependency** so your mod still loads without it.
 
