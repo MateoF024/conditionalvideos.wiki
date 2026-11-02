@@ -1,6 +1,6 @@
 # Custom Conditions & Examples
 
-End-to-end recipes for integrating with ConditionalVideos. Read **[[Home]]** for the client/server model and **[[API Reference]]** for the full surface first.
+End-to-end recipes for integrating with ConditionalVideos. Read **[[Home]]** for the client/server model and **[[API-Reference]]** for the full surface first.
 
 All snippets assume you have guarded API access behind a "mod present" check (see [[Home]])
 
@@ -18,23 +18,21 @@ import org.mateof24.conditionalvideos.api.ConditionalVideosAPI;
 public final class MyMod {
     public void onInitialize() {
         ConditionalVideosAPI.registerCustomCondition(
-                "boss_defeated",            // id  -> config key "custom/boss_defeated"
+                "boss_defeated",            // id  -> key "custom/boss_defeated"
                 "Boss Defeated",            // display name (informational)
                 "Plays when the raid boss dies"); // description (informational)
     }
 }
 ```
 
-When a world starts, ConditionalVideos seeds `custom/boss_defeated` into the active config as an empty entry (only if missing). A server admin fills it in:
+When a world starts, ConditionalVideos creates an empty `custom/boss_defeated.json` in the active conditions folder (only if missing). A server admin fills it in:
 
 ```json
-"custom": {
-  "boss_defeated": {
-    "repeatableInSameSession": true,
-    "videos": [
-      { "source": "videos/boss_outro.mp4", "videoTitle": "&6Victory!" }
-    ]
-  }
+{
+  "repeatableInSameSession": true,
+  "videos": [
+    { "source": "videos/boss_outro.mp4", "videoTitle": "&6Victory!" }
+  ]
 }
 ```
 
@@ -43,12 +41,12 @@ When a world starts, ConditionalVideos seeds `custom/boss_defeated` into the act
 ```java
 ServerPlayer player = /* the player who landed the killing blow */;
 
-// Honors the "first time / repeatable" gate configured by the admin:
+// Follows the condition's file: exclusions, delay and repeatable:
 boolean sent = ConditionalVideosAPI.triggerCustomOnServer(player, "boss_defeated");
 
 if (!sent) {
-    // Either the admin didn't configure a video for it, or it was a
-    // non-repeatable condition already consumed this session.
+    // The admin didn't add a video, the player is excluded, or this
+    // non-repeatable condition was already watched in this world.
 }
 ```
 
@@ -61,23 +59,42 @@ That's it — the cinematic plays on `player`'s client (or queues behind whateve
 You can also trigger any built-in condition by key — useful to reuse a configured cinematic from your own logic.
 
 ```java
-// Respect the session gate (plays at most once per session if not repeatable):
+// Follow the file (plays once per player and world if it is not repeatable):
 ConditionalVideosAPI.triggerOnServer(player, "advancement/minecraft:end/kill_dragon");
 
-// Force it regardless of the gate (like the /conditionalvideos play command):
+// Play it right away, whatever the file says:
 ConditionalVideosAPI.forcePlayOnServer(player, "dimension/minecraft:the_end");
 ```
 
-Remember the prefix difference: advancement/dimension keys use `advancement/...` and `dimension/...`, even though their config maps are `advancementCompleted` / `dimensionChanged`. See [API Reference → Condition keys](API-Reference.md#condition-keys).
+Remember the prefix difference: advancement/dimension keys use `advancement/...` and `dimension/...`, even though their folders are `advancementCompleted` / `dimensionChanged`. See [API Reference → Condition keys](API-Reference#condition-keys).
 
 ---
 
-## 3. Client-only mod / singleplayer convenience
+## 3. Change one playback
+
+`playOnServer` follows the file but lets you change part of it for that one playback, without writing anything.
+
+```java
+import org.mateof24.conditionalvideos.api.PlayOptions;
+
+// Join whoever is already watching, at their point in the video:
+ConditionalVideosAPI.playOnServer(player, "custom/boss_defeated",
+        new PlayOptions(null, Set.of(), Set.of(), false, false, false, false, true));
+
+// As the file says, like triggerOnServer:
+ConditionalVideosAPI.playOnServer(player, "custom/boss_defeated", PlayOptions.FILE);
+```
+
+See [API Reference → PlayOptions](API-Reference#playoptions) for every option.
+
+---
+
+## 4. Client-only mod / singleplayer convenience
 
 If your mod is client-side (or you just want to play something locally in singleplayer), use the client methods. They are no-ops on a dedicated server, so they are safe to call from shared code.
 
 ```java
-// Play a configured condition on the local client (forced, no gate):
+// Play a configured condition on the local client (forced, skips the watched check):
 ConditionalVideosAPI.playOnClient("custom/intro");
 
 // Control the current playback:
@@ -89,7 +106,7 @@ ConditionalVideosAPI.stopOnClient();
 
 ---
 
-## 4. React to playback start/end
+## 5. React to playback start/end
 
 Use a `PlaybackListener` to pause your own systems during a cinematic and restore them afterward.
 
@@ -116,7 +133,7 @@ ConditionalVideosAPI.addPlaybackListener(new PlaybackListener() {
 
 ---
 
-## 5. Query playback state
+## 6. Query playback state
 
 ```java
 if (ConditionalVideosAPI.isPlaying()) {
@@ -136,7 +153,7 @@ All of these are safe on any side (they return `false`/empty off-client).
 
 ---
 
-## 6. Stop or pause a player remotely (server)
+## 7. Stop or pause a player remotely (server)
 
 ```java
 // Stop the current video and clear that player's pending queue:
@@ -150,9 +167,9 @@ ConditionalVideosAPI.togglePauseOnServer(player);
 
 ## Patterns & gotchas
 
-- **Soft dependency.** Touch `ConditionalVideosAPI` only when the mod is loaded (see [Home](Home.md#make-it-optional-at-runtime)). Keep API calls in a separate class so the classloader doesn't fail if the mod is absent.
-- **Register early, every launch.** The custom-condition registry is in-memory and not persisted. Register during init so seeding (at world start) can pick it up.
-- **Seeding never clobbers.** Seeding only adds **missing** `custom/<id>` entries as empty objects, never edits existing ones, and skips a config that isn't valid JSON. Admins remain in full control of the file.
+- **Soft dependency.** Touch `ConditionalVideosAPI` only when the mod is loaded (see [Home](Home#make-it-optional-at-runtime)). Keep API calls in a separate class so the classloader doesn't fail if the mod is absent.
+- **Register early, every launch.** The custom-condition registry is in-memory and not persisted. Register during init so the file can be created when a world starts.
+- **Your condition's file is the admin's.** The mod only creates a **missing** `custom/<id>.json`, adds the options it doesn't show yet, never changes a written value, and leaves a broken file alone.
 - **A key must have videos to play.** `triggerOnServer` / `forcePlayOnServer` return `false` if the resolved condition has no videos — a clean way to detect "no cinematic configured".
 - **The queue is respected.** Triggers never cut off a video already on screen; they are postponed and played in order. Use `stopOnServer`/`stopOnClient` if you genuinely need to interrupt (it also clears the queue).
 - **`firstJoin` wins the start.** During world load, `firstJoin` is guaranteed to play before any other condition; anything you trigger early is queued behind it.

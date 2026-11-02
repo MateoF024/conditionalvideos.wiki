@@ -16,8 +16,8 @@ If you are a server owner or pack author looking for configuration docs, see the
 
 The public surface lives in the package `org.mateof24.conditionalvideos.api` and is intentionally small and stable:
 
-- **Register custom conditions** — define a `custom/<id>` condition that has no built-in detector. Your mod decides when it fires; server admins map videos to it in their config.
-- **Trigger playback** — ask a player's client to play a configured condition, either honoring its "first time / repeatable" gate or forcing it unconditionally.
+- **Register custom conditions** — define a `custom/<id>` condition that has no built-in detector. Your mod decides when it fires; server admins add videos to its file.
+- **Trigger playback** — ask a player's client to play a configured condition, following its file, changing part of it for one playback, or forcing it unconditionally.
 - **Control playback** — stop or toggle-pause the current video.
 - **Observe playback** — query whether a video is playing/paused on the local client and which condition it is, and subscribe to start/end events.
 
@@ -29,16 +29,16 @@ Everything is exposed as **static methods** on `ConditionalVideosAPI`. You never
 
 > **Playback always happens on the client. The server can only *order* a client to play, stop, or pause.**
 
-ConditionalVideos opens the video screen on the **client**. In multiplayer, the dedicated server detects server-side events and sends a control message to the target player's client over the mod's internal channel. This shapes the entire API:
+ConditionalVideos opens the video screen on the **client**. On a server, the server detects server-side events and sends a control message to the target player's client over the mod's internal channel. This shapes the entire API:
 
 | Your code runs on… | Use these methods | Why |
 |---|---|---|
-| **Server** (a `ServerPlayer` is available) | `triggerOnServer`, `triggerCustomOnServer`, `forcePlayOnServer`, `stopOnServer`, `togglePauseOnServer` | The order is routed to that player's client. |
+| **Server** (a `ServerPlayer` is available) | `triggerOnServer`, `triggerCustomOnServer`, `playOnServer`, `forcePlayOnServer`, `stopOnServer`, `togglePauseOnServer` | The order is routed to that player's client. |
 | **Client** (client-only mod / singleplayer) | `playOnClient`, `stopOnClient`, `togglePauseOnClient`, and all state/event methods | Acts directly on the local client. |
 
 **Environment safety:** every `*OnClient` method and the state queries are **no-ops in the wrong environment** (e.g. calling `playOnClient` on a dedicated server does nothing). You do **not** need to wrap calls in your own side checks, though doing so is still good practice.
 
-In **singleplayer**, server-side methods work too (there is an integrated server), and the integrated server routes the order back to the local client — so prefer `*OnServer` when you have a `ServerPlayer`, even in singleplayer.
+In **singleplayer and LAN**, server-side methods work too (there is an integrated server), and it routes the order to the right client — so prefer `*OnServer` when you have a `ServerPlayer`.
 
 ---
 
@@ -95,6 +95,6 @@ ConditionalVideosAPI.registerCustomCondition(
 ConditionalVideosAPI.triggerCustomOnServer(serverPlayer, "my_event");
 ```
 
-A server admin adds videos to `custom/my_event` in `conditionalvideos-server.json` (the entry is seeded empty automatically), and the cinematic plays on that player's client.
+When a world starts, the mod creates an empty `custom/my_event.json` in the active conditions folder (`config/conditionalvideos/server-conditions/` on a dedicated server, `config/conditionalvideos/conditions/` otherwise). A server admin adds videos to that file, and the cinematic plays on that player's client.
 
-Continue to the **[API Reference](API-Reference.md)** for the complete surface, or jump to **[Custom Conditions & Examples](Custom-Conditions.md)** for full recipes.
+Continue to the **[API Reference](API-Reference)** for the complete surface, or jump to **[Custom Conditions & Examples](Custom-Conditions)** for full recipes.
